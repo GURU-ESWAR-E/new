@@ -1,0 +1,5 @@
+.env
+.vscode/
+backend.zip
+__pycache__/
+triage.db

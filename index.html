@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Health Triage</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0077b6">
+</head>
+<body>
+    <!-- Landing Overlay -->
+    <div id="landing-overlay" class="landing-overlay">
+        <div class="landing-content">
+            <h1 style="color: var(--primary); margin-bottom: 2rem; font-size: 2.2rem; text-align: center;" data-i18n="landing_title">Which language do you prefer?</h1>
+            <div class="lang-grid">
+                <button class="lang-btn" data-lang="en">English</button>
+                <button class="lang-btn" data-lang="hi">हिन्दी (Hindi)</button>
+                <button class="lang-btn" data-lang="bn">বাংলা (Bengali)</button>
+                <button class="lang-btn" data-lang="mr">मराठी (Marathi)</button>
+                <button class="lang-btn" data-lang="te">తెలుగు (Telugu)</button>
+                <button class="lang-btn" data-lang="ta">தமிழ் (Tamil)</button>
+                <button class="lang-btn" data-lang="gu">ગુજરાતી (Gujarati)</button>
+                <button class="lang-btn" data-lang="ur">اردو (Urdu)</button>
+                <button class="lang-btn" data-lang="kn">ಕನ್ನಡ (Kannada)</button>
+                <button class="lang-btn" data-lang="or">ଓଡ଼ିଆ (Odia)</button>
+                <button class="lang-btn" data-lang="ml">മലയാളം (Malayalam)</button>
+                <button class="lang-btn" data-lang="pa">ਪੰਜਾਬੀ (Punjabi)</button>
+                <button class="lang-btn" data-lang="as">অসমীয়া (Assamese)</button>
+            </div>
+        </div>
+    </div>
+
+    <header style="position: relative;">
+        <h1 data-i18n="title">Rural Health Triage</h1>
+        <p data-i18n="subtitle">Tap a body part to begin assessment</p>
+        <div id="connection-status" class="hidden" style="background: #ffc107; color: #000; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; margin-top: 0.5rem; width: fit-content; margin-left: auto; margin-right: auto;" data-i18n="connecting">Connecting to server...</div>
+        <div class="lang-toggle" style="position: absolute; top: 1.5rem; right: 1.5rem;">
+            <select id="lang-select" style="padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid white; font-weight: bold; background: rgba(0,0,0,0.2); color: white; cursor: pointer;">
+                <option value="en" style="color: black;">English</option>
+                <option value="hi" style="color: black;">Hindi</option>
+                <option value="bn" style="color: black;">Bengali</option>
+                <option value="mr" style="color: black;">Marathi</option>
+                <option value="te" style="color: black;">Telugu</option>
+                <option value="ta" style="color: black;">Tamil</option>
+                <option value="gu" style="color: black;">Gujarati</option>
+                <option value="ur" style="color: black;">Urdu</option>
+                <option value="kn" style="color: black;">Kannada</option>
+                <option value="or" style="color: black;">Odia</option>
+                <option value="ml" style="color: black;">Malayalam</option>
+                <option value="pa" style="color: black;">Punjabi</option>
+                <option value="as" style="color: black;">Assamese</option>
+            </select>
+        </div>
+    </header>
+    
+    <!-- Regional Health Monitor Section -->
+    <section class="container" style="margin-top: 1.5rem; margin-bottom: 0;">
+        <div class="health-monitor">
+            <div class="monitor-header">
+                <h2 data-i18n="monitor_title">Regional Health Monitor</h2>
+                <div class="status-box">
+                    <div class="pulsing-dot"></div>
+                    <span data-i18n="active_alerts">Active Emergency Alerts in your Area</span>
+                </div>
+            </div>
+            <div class="monitor-content" style="display: flex; gap: 2rem; align-items: stretch; flex-wrap: wrap; text-align: center;">
+                <div style="flex: 1; border-right: 2px solid #e9ecef; padding-right: 1.5rem; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 0.95rem; font-weight: bold; color: #495057; text-transform: uppercase; margin-bottom: 0.5rem;" data-i18n="total_emergencies">Total Emergencies</div>
+                    <div class="big-red-number" id="monitor-total" style="font-size: 3.5rem; margin: 0 auto;">0</div>
+                </div>
+                <div style="flex: 1; border-right: 2px solid #e9ecef; padding-right: 1.5rem; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 0.95rem; font-weight: bold; color: #ff4500; text-transform: uppercase; margin-bottom: 0.5rem;" data-i18n="snakebite_alerts">Snakebite Alerts</div>
+                    <div class="big-red-number" id="monitor-snakebites" style="font-size: 3.5rem; color: #ff4500; border-color: #ff4500; background-color: #fff5f0; margin: 0 auto;">0</div>
+                </div>
+                <div class="hotspots" style="flex: 2; text-align: left; padding-left: 0.5rem;">
+                    <h3 style="margin-top: 0; margin-bottom: 0.5rem; font-size: 1.1rem; color: #343a40;" data-i18n="hotspot_villages">Top Hotspot Villages</h3>
+                    <ul id="monitor-hotspots" style="margin: 0; padding-left: 1.2rem;">
+                        <li style="color: #6c757d; font-style: italic;" data-i18n="loading_data">Loading live data...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pillar Navigation -->
+    <div class="pillar-nav container" style="margin-top: 1rem; margin-bottom: 0; display: flex; gap: 0.5rem; overflow-x: auto;">
+        <button class="pillar-btn active" data-target="pillar-triage" data-hospital="hospital_trauma" style="flex: 1; padding: 1rem; border: none; border-radius: 8px; font-weight: bold; background: var(--red); color: white; cursor: pointer; transition: 0.2s;">🚑 <span data-i18n="nav_triage">Emergency & Triage</span></button>
+        <button class="pillar-btn" data-target="pillar-snakebite" data-hospital="hospital_trauma" style="flex: 1; min-width: 150px; padding: 1rem; border: none; border-radius: 8px; font-weight: bold; background: #e9ecef; color: #495057; cursor: pointer; transition: 0.2s;">🐍 <span data-i18n="nav_snakebite">Snakebite SOS</span></button>
+        <button class="pillar-btn" data-target="pillar-general" data-hospital="hospital_cardiac" style="flex: 1; padding: 1rem; border: none; border-radius: 8px; font-weight: bold; background: #e9ecef; color: #495057; cursor: pointer; transition: 0.2s;">🩺 <span data-i18n="nav_checkup">General Checkup</span></button>
+        <button class="pillar-btn" data-target="pillar-maternity" data-hospital="hospital_maternity" style="flex: 1; min-width: 150px; padding: 1rem; border: none; border-radius: 8px; font-weight: bold; background: #e9ecef; color: #495057; cursor: pointer; transition: 0.2s;">👩‍🍼 <span data-i18n="nav_maternity">Maternity Care</span></button>
+    </div>
+
+    <main class="pillars-wrapper">
+        <!-- Pillar 1: Emergency & Triage -->
+        <div id="pillar-triage" class="pillar-content container active-pillar">
+        <!-- Interactive Silhouette Section -->
+        <section class="silhouette-section" aria-label="Interactive Human Silhouette">
+            <svg viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg" class="human-silhouette">
+                <!-- Head -->
+                <circle cx="100" cy="50" r="35" id="head" class="body-part" data-part="Head" />
+                
+                <!-- Chest -->
+                <path d="M 60 95 Q 100 80 140 95 L 140 170 Q 100 180 60 170 Z" id="chest" class="body-part" data-part="Chest" />
+                
+                <!-- Stomach -->
+                <path d="M 60 175 Q 100 165 140 175 L 135 240 Q 100 250 65 240 Z" id="stomach" class="body-part" data-part="Stomach" />
+                
+                <!-- Left Arm -->
+                <path d="M 50 100 L 20 220 A 15 15 0 0 0 45 230 L 60 140 Z" id="left-arm" class="body-part" data-part="Limbs" />
+                
+                <!-- Right Arm -->
+                <path d="M 150 100 L 180 220 A 15 15 0 0 1 155 230 L 140 140 Z" id="right-arm" class="body-part" data-part="Limbs" />
+                
+                <!-- Left Leg -->
+                <path d="M 65 245 L 60 380 A 15 15 0 0 0 90 380 L 95 245 Z" id="left-leg" class="body-part" data-part="Limbs" />
+                
+                <!-- Right Leg -->
+                <path d="M 135 245 L 140 380 A 15 15 0 0 1 110 380 L 105 245 Z" id="right-leg" class="body-part" data-part="Limbs" />
+            </svg>
+        </section>
+
+        <!-- Symptoms Sidebar Section -->
+        <section class="sidebar">
+            <div class="patient-details" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <input type="text" id="patientName" placeholder="Patient Name" style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_name" required>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="number" id="patientAge" placeholder="Age" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_age" required min="0">
+                    <select id="patientGender" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem; background-color: var(--white); cursor: pointer;" required>
+                        <option value="" data-i18n="gender_select">Select Gender</option>
+                        <option value="Male" data-i18n="gender_male">Male</option>
+                        <option value="Female" data-i18n="gender_female">Female</option>
+                        <option value="Other" data-i18n="gender_other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="selection-area">
+                <h2 id="current-part-title" data-i18n="region_select">Select a Region</h2>
+                <p id="instruction-text" data-i18n="instruction">Please tap on the interactive body to logging patient symptoms.</p>
+                <form id="symptom-form">
+                    <div id="symptoms-container">
+                        <!-- Checkboxes will be injected here via JS -->
+                    </div>
+                </form>
+            </div>
+            
+            <div class="summary-area">
+                <div class="selected-summary">
+                    <h3 data-i18n="reported" style="color: var(--red);">Emergency & Injury Triage:</h3>
+                    <ul id="selected-list">
+                        <!-- Selected items shown here -->
+                        <li class="empty-state" data-i18n="no_symptoms">No symptoms recorded yet</li>
+                    </ul>
+                </div>
+                
+                <!-- Web Speech API Input Area -->
+                <div class="voice-input-section" style="margin-top: 1rem; border: 1px solid var(--border); padding: 0.75rem; border-radius: 12px; background: #fff;">
+                    <h3 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: #495057;" data-i18n="other_symptoms">Other Symptoms (Dictate or Type):</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <textarea id="spoken-symptoms" rows="2" placeholder="Start speaking or type symptoms..." style="flex: 1; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border); resize: vertical; font-family: inherit;" data-i18n="voice_placeholder"></textarea>
+                        <button type="button" id="mic-btn" style="margin: 0; padding: 0 1rem; display: flex; align-items: center; justify-content: center; background-color: #f1f3f5; border: 1px solid #ced4da; border-radius: 8px; width: 50px; cursor: pointer; color: var(--red); transition: all 0.2s;" title="Start Web Speech Record">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="location-select" style="margin-top: 1rem; margin-bottom: 0.5rem;">
+                    <label for="village-select" style="font-weight: 600; font-size: 0.95rem; color: #495057;" data-i18n="village_label">Patient Location / Village:</label>
+                    <select id="village-select" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); margin-top: 0.25rem; font-size: 1rem; background-color: var(--white); cursor: pointer;">
+                        <option value="Karimnagar">Karimnagar Village</option>
+                        <option value="Warangal">Warangal Outpost</option>
+                        <option value="Nizamabad">Nizamabad Clinic</option>
+                        <option value="Khammam">Khammam Center</option>
+                        <option value="Adilabad">Adilabad Post</option>
+                    </select>
+                </div>
+                
+                <button type="button" id="check-severity-btn" class="btn-primary" data-i18n="analyze_btn" disabled>Analyze Severity</button>
+            </div>
+        </div>
+
+        <!-- Pillar 2: Snakebite SOS -->
+        <div id="pillar-snakebite" class="pillar-content container hidden">
+            <style>
+                @keyframes pulseBorder {
+                    0% { box-shadow: 0 0 0 0 rgba(255, 69, 0, 0.7); }
+                    70% { box-shadow: 0 0 0 15px rgba(255, 69, 0, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(255, 69, 0, 0); }
+                }
+            </style>
+            <div style="background: #fff5f0; border-radius: var(--radius); padding: 2.5rem; width: 100%; border: 4px solid #ff4500; animation: pulseBorder 1.5s infinite;">
+                <h2 style="color: #ff4500; margin-top: 0; margin-bottom: 1.5rem; font-size: 2rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 900; text-transform: uppercase;">🚨 <span data-i18n="sb_title">SNAKEBITE EMERGENCY</span> 🚨</h2>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 600px;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <input type="text" id="sb-name" placeholder="Patient Name" style="flex: 1 1 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1rem;" data-i18n="patient_name" required>
+                        <input type="number" id="sb-age" placeholder="Age" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1rem;" data-i18n="patient_age" required min="0">
+                        <select id="sb-gender" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1rem; background-color: var(--white); cursor: pointer;" required>
+                            <option value="" data-i18n="gender_select">Select Gender</option>
+                            <option value="Male" data-i18n="gender_male">Male</option>
+                            <option value="Female" data-i18n="gender_female">Female</option>
+                            <option value="Other" data-i18n="gender_other">Other</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="sb_type_label">Type of Snake</label>
+                            <select id="sb-type" style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1.1rem; background-color: var(--white); cursor: pointer;">
+                                <option value="Unknown" selected data-i18n="sb_type_unknown">Unknown / Unsure</option>
+                                <option value="Cobra" data-i18n="sb_type_cobra">Cobra</option>
+                                <option value="Krait" data-i18n="sb_type_krait">Krait</option>
+                                <option value="Viper" data-i18n="sb_type_viper">Viper</option>
+                                <option value="Non-venomous" data-i18n="sb_type_nonvenomous">Non-venomous</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="sb_time_label">Time of Bite</label>
+                            <input type="time" id="sb-time" style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1.1rem;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="sb_symptoms_label">Symptoms</label>
+                        <textarea id="sb-symptoms" rows="3" placeholder="e.g. swelling, drooping eyelids, bleeding, difficulty breathing..." style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #ff9e80; font-size: 1.1rem; font-family: inherit; resize: vertical;" data-i18n="sb_symptoms_placeholder"></textarea>
+                    </div>
+                    
+                    <button type="button" id="sb-submit-btn" style="background-color: #ff4500; color: white; border: none; padding: 1.5rem; border-radius: 16px; font-size: 1.5rem; font-weight: 900; cursor: pointer; text-transform: uppercase; margin-top: 1rem; box-shadow: 0 8px 15px rgba(255, 69, 0, 0.4); width: 100%;" data-i18n="sb_submit">Get Life-Saving Advice</button>
+                    
+                    <div id="sb-result" class="hidden" style="margin-top: 1rem; padding: 1.5rem; background: #fffcf2; border: 2px dashed #ff4500; border-radius: 8px; text-align: left;">
+                        <h4 style="color: #ff4500; margin-top: 0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem;"><span>✨</span> <span data-i18n="ai_insight_title">Gemini AI Insight</span></h4>
+                        <p id="ai-text-snakebite" style="color: #444; font-size: 16px; font-weight: 400 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; text-align: justify; margin: 0; white-space: pre-wrap;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar 3: General Checkup -->
+        <div id="pillar-general" class="pillar-content container hidden">
+            <div style="background: var(--white); border-radius: var(--radius); padding: 2.5rem; width: 100%; box-shadow: var(--shadow); border-top: 5px solid var(--blue);">
+                <h2 style="color: var(--blue); margin-top: 0; margin-bottom: 1.5rem; font-size: 1.8rem;" data-i18n="gen_title">Chronic Disease Monitoring</h2>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 500px;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <input type="text" id="gen-name" placeholder="Patient Name" style="flex: 1 1 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_name" required>
+                        <input type="number" id="gen-age" placeholder="Age" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_age" required min="0">
+                        <select id="gen-gender" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem; background-color: var(--white); cursor: pointer;" required>
+                            <option value="" data-i18n="gender_select">Select Gender</option>
+                            <option value="Male" data-i18n="gender_male">Male</option>
+                            <option value="Female" data-i18n="gender_female">Female</option>
+                            <option value="Other" data-i18n="gender_other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="gen_bp_label">Blood Pressure (Systolic/Diastolic)</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="number" id="bp-sys" placeholder="120" style="flex: 1; padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem;">
+                            <span style="font-size: 1.5rem; color: #adb5bd;">/</span>
+                            <input type="number" id="bp-dia" placeholder="80" style="flex: 1; padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem;">
+                            <span style="font-weight: bold; color: #6c757d; margin-left: 0.5rem;">mmHg</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="gen_sugar_label">Blood Sugar Level</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="number" id="blood-sugar" placeholder="e.g. 140" style="flex: 1; padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem;">
+                            <span style="font-weight: bold; color: #6c757d;">mg/dL</span>
+                        </div>
+                    </div>
+                    <button type="button" id="check-general-btn" style="background-color: var(--blue); color: white; border: none; padding: 1.25rem; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 1rem; box-shadow: 0 4px 10px rgba(0, 119, 182, 0.3);" data-i18n="gen_submit">Save & Analyze Readings</button>
+                    
+                    <p id="general-confirm" class="hidden" style="color: var(--green); margin-bottom: 0; font-weight: bold;" data-i18n="gen_confirm">&#10003; Health Record Updated.</p>
+                    <div id="general-result" class="hidden" style="margin-top: 0.5rem; padding: 1.5rem; background: #eaf6ff; border: 2px solid var(--blue); border-radius: 8px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <h3 id="general-warning" style="color: var(--blue); margin: 0;" data-i18n="gen_warning_title">Assessment Details</h3>
+                            <span id="chronic-badge" class="hidden" style="padding: 0.4rem 0.8rem; border-radius: 12px; font-weight: bold; font-size: 0.85rem; color: white;"></span>
+                        </div>
+                        <p id="general-plan" style="color: #495057; font-weight: 500;" data-i18n="gen_plan_desc">Please enter your readings and review.</p>
+                        
+                        <div id="ai-suggestion-chronic" class="hidden" style="margin-top: 1rem; padding: 1rem; background: #fffcf2; border: 2px dashed #ffb703; border-radius: 8px; text-align: left;">
+                            <h4 style="color: #d4a373; margin-top: 0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;"><span>✨</span> Gemini AI Suggestion</h4>
+                            <p id="ai-text-chronic" style="color: #444; font-size: 16px; font-weight: 400 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; text-align: justify; margin: 0; white-space: pre-wrap;"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pillar 4: Maternity Care -->
+        <div id="pillar-maternity" class="pillar-content container hidden">
+            <div style="background: var(--white); border-radius: var(--radius); padding: 2.5rem; width: 100%; box-shadow: var(--shadow); border-top: 5px solid var(--pink);">
+                <h2 style="color: var(--pink); margin-top: 0; margin-bottom: 1.5rem; font-size: 1.8rem;" data-i18n="mat_title">Maternal Health Tracker</h2>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 500px;">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="mat-name" placeholder="Patient Name" style="flex: 2; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_name" required>
+                        <input type="number" id="mat-age" placeholder="Age" style="flex: 1; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem;" data-i18n="patient_age" required min="0">
+                    </div>
+                    <div>
+                        <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;"><span data-i18n="mat_months_label">Months of Pregnancy:</span> <span id="preg-months-display" style="color: var(--pink); font-size: 1.2rem; margin-left: 0.5rem;">5</span></label>
+                        <input type="range" id="preg-months" min="1" max="9" value="5" style="width: 100%; cursor: pointer; accent-color: var(--pink);">
+                    </div>
+                    <div>
+                        <label style="font-weight: bold; color: #495057; display: block; margin-bottom: 0.5rem;" data-i18n="mat_symptoms_label">Current Symptoms</label>
+                        <textarea id="preg-symptoms" rows="3" placeholder="e.g. Swelling, Dizziness, Nausea..." style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem; font-family: inherit; resize: vertical;" data-i18n="mat_symptoms_placeholder"></textarea>
+                    </div>
+                    <button type="button" id="check-maternity-btn" style="background-color: var(--pink); color: white; border: none; padding: 1.25rem; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 1rem; box-shadow: 0 4px 10px rgba(216, 27, 96, 0.3);" data-i18n="mat_submit">Save & Review Maternal Health</button>
+                    
+                    <p id="maternity-confirm" class="hidden" style="color: var(--green); margin-bottom: 0; font-weight: bold;" data-i18n="mat_confirm">&#10003; Health Record Updated.</p>
+                    <div id="maternity-result" class="hidden" style="margin-top: 0.5rem; padding: 1.5rem; background: #fce4ec; border: 2px solid var(--pink); border-radius: 8px;">
+                        <h3 id="maternity-action" style="color: var(--pink); margin-bottom: 0.5rem;" data-i18n="mat_action">Clinic Referral</h3>
+                        <p id="maternity-plan" style="color: #495057; font-weight: 500;" data-i18n="mat_plan">Reviewing symptoms...</p>
+                        
+                        <div id="ai-suggestion-maternity" class="hidden" style="margin-top: 1rem; padding: 1rem; background: #fffcf2; border: 2px dashed #ffb703; border-radius: 8px; text-align: left;">
+                            <h4 style="color: #d4a373; margin-top: 0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;"><span>✨</span> Gemini AI Suggestion</h4>
+                            <p id="ai-text-maternity" style="color: #444; font-size: 16px; font-weight: 400 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; text-align: justify; margin: 0; white-space: pre-wrap;"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shared Recommended Hospitals Section -->
+        <div class="container" style="margin-top: 0;">
+            <div style="background: var(--white); border-radius: var(--radius); padding: 2rem; width: 100%; text-align: center; box-shadow: var(--shadow); border: 2px dashed #ced4da;">
+                <h3 style="color: #343a40; margin-bottom: 0.5rem; font-size: 1.3rem;">🏥 <span data-i18n="rec_title">Recommended Hospitals for your selection</span></h3>
+                <p style="font-size: 1.2rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span id="hospital-recommendation-text" style="color: var(--red); font-weight: bold;" data-i18n="hospital_trauma">Regional General Hospitals (Trauma & ER)</span>
+                    <span id="asv-badge" class="hidden" style="background: var(--green); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.85rem; font-weight: bold;">💉 <span data-i18n="rec_asv">ASV (Anti-Venom) Available</span></span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback / Admin Section -->
+    <section class="container" style="margin-top: 0;">
+        <div class="feedback-section" style="background: var(--white); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="margin: 0;" data-i18n="feedback_title">Healthcare Facility Feedback</h2>
+                <a href="http://127.0.0.1:5000/admin" target="_blank" style="color: var(--primary); font-weight: bold; text-decoration: none;" data-i18n="dashboard_link">View Government Dashboard &rarr;</a>
+            </div>
+            <p style="text-align: center; margin-bottom: 1.5rem; color: #6c757d;" data-i18n="feedback_desc">Please let us know how your experience was to help the health department improve facilities.</p>
+            <form id="feedback-form" style="display: flex; flex-direction: column; gap: 1rem; max-width: 600px; margin: 0 auto;">
+                <label for="facility-rating" style="font-weight: bold; margin-bottom: -0.5rem; color: #495057;" data-i18n="fb_rating_label">How was the facility you visited today?</label>
+                <select id="facility-rating" style="padding: 1rem; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem; font-family: inherit; width: 100%; cursor: pointer;" required>
+                    <option value="" disabled selected data-i18n="fb_rating_select">Select Rating</option>
+                    <option value="Well Done" data-i18n="fb_rating_well">Well Done</option>
+                    <option value="Good" data-i18n="fb_rating_good">Good</option>
+                    <option value="Average" data-i18n="fb_rating_average">Average</option>
+                    <option value="Worst" data-i18n="fb_rating_worst">Worst</option>
+                </select>
+
+                <div id="urgent-report-container" class="hidden" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                    <label for="complaint-text" style="font-weight: bold; color: var(--red);">🚨 <span data-i18n="fb_urgent_label">Urgent Report to Health Ministry:</span></label>
+                    <textarea id="complaint-text" rows="4" placeholder="Describe the issue (e.g., no doctors, no medicine, poor hygiene)" style="padding: 1rem; border-radius: 8px; border: 2px solid var(--red); font-family: inherit; resize: vertical; font-size: 1rem;" data-i18n="fb_urgent_placeholder"></textarea>
+                </div>
+
+                <button type="submit" id="submit-feedback-btn" class="btn-secondary" style="background-color: var(--primary-light); color: white; border: none; font-weight: bold; margin-top: 0.5rem;" data-i18n="submit_feedback">Submit Feedback</button>
+            </form>
+            <p id="feedback-success" class="hidden" style="color: var(--green); text-align: center; font-weight: bold; margin-top: 1rem;" data-i18n="fb_success">&#10003; Feedback submitted successfully.</p>
+        </div>
+    </section>
+    <!-- Emergency Contact / Hotline Section -->
+    <section class="container" style="margin-top: 0; margin-bottom: 2rem;">
+        <div style="background: #fff3cd; border: 2px solid #ffecb5; border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); width: 100%; text-align: center;">
+            <h2 style="color: #856404; margin-top: 0; margin-bottom: 1rem;" data-i18n="help_title">Need Help Filling This?</h2>
+            <p style="color: #856404; font-size: 1.1rem; margin-bottom: 1.5rem;" data-i18n="help_desc">If you are unable to use this form, our health workers are standing by to assist you over the phone.</p>
+            <a href="tel:+9118001234567" class="btn-primary" style="background-color: #28a745; text-decoration: none; display: inline-block; padding: 1rem 2rem; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.4);" data-i18n="help_call_btn">Call Toll-Free Now</a>
+            
+            <!-- Hidden Volunteer Toggle in the corner -->
+            <div style="margin-top: 1.5rem; opacity: 0.5; font-size: 0.8rem;">
+                <span id="volunteer-toggle" style="cursor: pointer; color: #856404; text-decoration: underline;" data-i18n="volunteer_toggle">Health Worker Login</span>
+            </div>
+            
+            <div id="volunteer-panel" class="hidden" style="margin-top: 1.5rem; background: white; padding: 1.5rem; border-radius: 8px; border: 2px dashed #17a2b8;">
+                <label for="volunteer-phone" style="font-weight: bold; display: block; margin-bottom: 0.5rem; color: #17a2b8;" data-i18n="volunteer_phone_label">Patient's Phone Number (Tag Record)</label>
+                <input type="tel" id="volunteer-phone" style="width: 100%; max-width: 300px; padding: 1rem; border-radius: 8px; border: 1px solid #17a2b8; font-size: 1.1rem; font-family: inherit; margin: 0 auto;" data-i18n="volunteer_phone_placeholder" placeholder="Enter 10-digit mobile number">
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Call Button -->
+    <a href="tel:+9118001234567" class="fab-call">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <span data-i18n="fab_call">Call for Assistance</span>
+    </a>
+
+
+    <!-- Modal for Result -->
+    <div id="result-overlay" class="hidden">
+        <div class="result-card" style="max-height: 90vh; overflow-y: auto;">
+            <h3 data-i18n="triage_action">Triage Recommended Action</h3>
+            <div id="severity-badge" class="badge"></div>
+            <p id="severity-desc" class="description"></p>
+            
+            <div id="ai-suggestion-triage" class="hidden" style="margin: 1.5rem 0; padding: 1rem; background: #fffcf2; border: 2px dashed #ffb703; border-radius: 8px; text-align: left;">
+                <h4 style="color: #d4a373; margin-top: 0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;"><span>✨</span> <span data-i18n="ai_suggestion_title">Gemini AI Suggestion</span></h4>
+                <p id="ai-text-triage" style="color: #444; font-size: 16px; font-weight: 400 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; text-align: justify; margin: 0; white-space: pre-wrap;"></p>
+            </div>
+            
+            <button class="btn-secondary" id="close-result-btn" data-i18n="acknowledge">Acknowledge</button>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-overlay" class="hidden">
+        <div class="result-card">
+            <h3 id="booking-title" style="margin-bottom: 1rem; color: #343a40; font-size: 1.5rem;" data-i18n="booking_title">Booking for...</h3>
+            <p style="margin-bottom: 1.5rem; color: #495057; font-size: 1.1rem;" data-i18n="booking_desc">Select an available time slot for the local appointment:</p>
+            <input type="date" id="booking-date" style="padding: 1rem; border-radius: 8px; border: 1px solid var(--border); width: 100%; margin-bottom: 1.5rem; font-size: 1.1rem; font-family: inherit;">
+            <button class="btn-primary" id="confirm-booking-btn" style="background-color: var(--green); box-shadow: 0 4px 10px rgba(42, 157, 143, 0.3);" data-i18n="booking_confirm">Confirm Booking</button>
+            <button class="btn-secondary" id="close-booking-btn" data-i18n="booking_cancel">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Global Error Toast -->
+    <div id="error-toast" class="hidden" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #dc3545; color: white; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.5); z-index: 9999; font-weight: bold; text-align: center; max-width: 90%; transition: opacity 0.3s ease;">
+        <span id="error-toast-message">Could not connect to the backend server.</span>
+        <button onclick="document.getElementById('error-toast').classList.add('hidden')" style="background: none; border: none; color: white; margin-left: 1rem; cursor: pointer; font-size: 1.2rem;">&times;</button>
+    </div>
+
+    <script src="/static/script.js?v=2"></script>
+</body>
+</html>
